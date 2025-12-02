@@ -16,6 +16,11 @@ public class MessageUtil {
      * @return 符合Redis存储规范的JSON字符串
      */
     public static String toJson(Message message) {
+        MyMessage myMessage = fromMessage(message);
+        return JSONUtil.toJsonStr(myMessage);
+    }
+
+    public static MyMessage fromMessage(Message message) {
         var myMessage = BeanUtil.toBean(message, MyMessage.class);
         // 设置消息内容
         myMessage.setTextContent(message.getText());
@@ -31,8 +36,7 @@ public class MessageUtil {
         if (message instanceof UserMessage userMessage ) {
             myMessage.setMedia(userMessage.getMedia());
         }
-
-        return JSONUtil.toJsonStr(myMessage);
+        return myMessage;
     }
 
     /**
@@ -44,6 +48,10 @@ public class MessageUtil {
      */
     public static Message toMessage(String json) {
         var myMessage = JSONUtil.toBean(json, MyMessage.class);
+        return fromMyMessage(myMessage);
+    }
+
+    public static Message fromMyMessage(MyMessage myMessage) {
         var messageType = MessageType.valueOf(myMessage.getMessageType());
         switch (messageType) {
             case SYSTEM -> {
@@ -74,7 +82,6 @@ public class MessageUtil {
                         .build();
             }
         }
-
         throw new RuntimeException("Message data conversion failed.");
     }
 
