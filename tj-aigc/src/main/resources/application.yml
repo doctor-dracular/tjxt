@@ -15,10 +15,10 @@ tj:
     package-path: com.tianji.aigc.controller
     title: 天机学堂 - AIGC接口文档
     description: 该服务包含AI相关功能
-    contact-name: 传智教育-博学谷
+    contact-name: 传智教育·博学谷
     contact-url: https://www.boxuegu.com
     contact-email: tans@itcast.cn
-    version: v1.1
+    version: v1.0
     enableResponseWrap: true
   auth:
     resource:
