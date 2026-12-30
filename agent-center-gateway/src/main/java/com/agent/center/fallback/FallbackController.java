@@ -10,5 +10,11 @@ import java.util.Map;
 @RestController
 public class FallbackController {
 
-
+    @RequestMapping("/fallback/ac")
+    public Mono<String> courseFallback() {
+        var message = Map.of(
+                "status", "500",
+                "message", "AgentCenter service is unavailable now, please try later.");
+        return Mono.just(JSONUtil.toJsonStr(message));
+    }
 }

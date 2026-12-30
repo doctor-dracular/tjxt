@@ -8,4 +8,9 @@ import reactor.core.publisher.Mono;
 @Configuration
 public class MyResolver {
 
+    @Bean
+    public KeyResolver apiKeyResolver() {
+        return exchange -> Mono.just(exchange.getRequest().getPath().value());
+    }
+
 }
