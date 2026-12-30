@@ -9,5 +9,12 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 class AuthServiceTest {
 
+    @Resource
+    private AuthService authService;
 
+    @Test
+    void getToken() {
+        var token = this.authService.getToken();
+        System.out.println(token);
+    }
 }
