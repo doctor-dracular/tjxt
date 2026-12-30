@@ -1,10 +1,12 @@
 package com.tianji.aigc.service.impl;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.json.JSONUtil;
 import com.tianji.aigc.constant.Constant;
 import com.tianji.aigc.service.AuthService;
 import com.tianji.aigc.service.ChatService;
 import com.tianji.aigc.vo.ChatEventVO;
+import com.tianji.api.client.ac.AgentCenterClient;
 import com.tianji.common.utils.TokenContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,9 @@ public class ChatServiceImpl implements ChatService {
 
     /** AuthService，用于获取访问 AgentCenter 的有效 token */
     private final AuthService authService;
+
+    /** AgentCenter 的 Feign 客户端，用于调用非流式控制接口 */
+    private final AgentCenterClient agentCenterClient;
 
     /** 调用网关的地址，通过配置文件注入 */
     @Value("${ac.gateway-url}")
@@ -65,5 +70,43 @@ public class ChatServiceImpl implements ChatService {
                 .bodyToFlux(ChatEventVO.class);
                 // 上面String的话需要将每条 SSE 文本消息反序列化为 ChatEventVO
                 //.map(event -> JSONUtil.toBean(event, ChatEventVO.class));
+    }
+
+    @Override
+    public void stop(String sessionId) {
+        this.agentCenterClient.stopChat(sessionId, Constant.AGENT_ID, this.authService.getToken());
+    }
+
+    @Override
+    public String chatText(String question) {
+        var requestBody = Map.of(
+                "question", question,
+                "sessionId", "1", // 文本聊天无需会话记忆，随便写一个即可
+                "userToken", "1", // 文本聊天无需用户token，随便写一个即可
+                "agentId", Constant.TEXT_AGENT_ID
+        );
+
+        return webClientBuilder
+                .baseUrl(this.gatewayUrl) // 通过 Nacos 自动发现
+                .build()
+                .post()
+                .uri("/acs/chat")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.TEXT_EVENT_STREAM)
+                .bodyValue(requestBody)
+                .header(AUTHORIZATION_HEADER, authService.getToken())
+                .retrieve()
+                // 每次 SSE 推送都会被解析成字符串事件
+                .bodyToFlux(ChatEventVO.class)
+                // 将字符串转成业务对象
+                //.map(event -> JSONUtil.toBean(event, ChatEventVO.class))
+                .filter(event -> event.getEventType() == 1001)
+                .map(ChatEventVO::getEventData)
+                .map(Convert::toStr)
+                // 收集为 List<String>，然后拼接
+                .collectList()
+                // 将所有的数据拼接在一起
+                .map(list -> String.join("", list))
+                .block(); // 阻塞直到所有 SSE 事件收完并拼接成一个字符串
     }
 }
