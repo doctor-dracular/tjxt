@@ -34,6 +34,7 @@ logging:
 #              wire: debug
 
 ac:
+  gateway-url: "http://agent-center-gateway"
   auth:
     app_key: "ddd8c127b3c1baa5f2ca7280d287a102"
     app_secret: "5ca5087fd74a5afd5cb1cad3016e4980"

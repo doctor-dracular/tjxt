@@ -8,5 +8,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Configuration
 public class WebClientConfig {
 
-
+    @Bean
+    @LoadBalanced // 开启负载均衡，从nacos中查询服务器
+    public WebClient.Builder loadBalancedWebClientBuilder() {
+        return WebClient.builder();
+    }
 }
